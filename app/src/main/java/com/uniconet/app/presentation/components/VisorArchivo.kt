@@ -45,11 +45,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.uniconet.app.data.FileStorageHelper
-import com.uniconet.app.ui.theme.AzulAccionUni
-import com.uniconet.app.ui.theme.BordeCristal
-import com.uniconet.app.ui.theme.CristalNegro
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.data.local.FileStorageHelper
+import com.uniconet.app.presentation.theme.AzulAccionUni
+import com.uniconet.app.presentation.theme.BordeCristal
+import com.uniconet.app.presentation.theme.CristalNegro
+import com.uniconet.app.presentation.theme.TextoSecundario
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -103,10 +103,12 @@ fun DialogoVisorArchivo(
         },
         text = {
             Column {
+                val imgBitmap = bitmapImagen
+                val pdfBitmap = bitmapPdf
                 when {
-                    bitmapImagen != null -> {
+                    imgBitmap != null -> {
                         Image(
-                            bitmap = bitmapImagen!!.asImageBitmap(),
+                            bitmap = imgBitmap.asImageBitmap(),
                             contentDescription = archivoNombre,
                             contentScale = ContentScale.FillWidth,
                             modifier = Modifier
@@ -115,9 +117,9 @@ fun DialogoVisorArchivo(
                                 .background(CristalNegro, RoundedCornerShape(16.dp))
                         )
                     }
-                    esPdf && bitmapPdf != null -> {
+                    esPdf && pdfBitmap != null -> {
                         Image(
-                            bitmap = bitmapPdf!!.asImageBitmap(),
+                            bitmap = pdfBitmap.asImageBitmap(),
                             contentDescription = archivoNombre,
                             contentScale = ContentScale.FillWidth,
                             modifier = Modifier

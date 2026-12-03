@@ -44,11 +44,11 @@ import com.uniconet.app.presentation.components.FondoDegradado
 import com.uniconet.app.presentation.components.PildoraUniConect
 import com.uniconet.app.presentation.components.SeccionNegra
 import com.uniconet.app.presentation.components.TarjetaNegra
-import com.uniconet.app.ui.theme.AzulAccionUni
-import com.uniconet.app.ui.theme.BordeCristal
-import com.uniconet.app.ui.theme.CristalNegro
-import com.uniconet.app.ui.theme.PaletaEstudiante
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.presentation.theme.AzulAccionUni
+import com.uniconet.app.presentation.theme.BordeCristal
+import com.uniconet.app.presentation.theme.CristalNegro
+import com.uniconet.app.presentation.theme.PaletaEstudiante
+import com.uniconet.app.presentation.theme.TextoSecundario
 
 // Reseñas Estudiante según Figma (43:827) - Recuadros NEGROS como tus archivos.
 @Composable
@@ -70,7 +70,7 @@ fun ResenasScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 110.dp)
         ) {
             EncabezadoConPerfil(
-                nombre = "¡Hola, Sebas!",
+                nombre = "¡Hola, Estudiante!",
                 onClickPerfil = onIrAAjustes,
                 onRegresar = onRegresar
             )

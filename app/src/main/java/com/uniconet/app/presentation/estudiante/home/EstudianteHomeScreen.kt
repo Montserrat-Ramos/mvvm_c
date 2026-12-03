@@ -32,7 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,13 +49,13 @@ import com.uniconet.app.presentation.components.BarraInferior
 import com.uniconet.app.presentation.components.FondoDegradado
 import com.uniconet.app.presentation.components.SeccionComentarios
 import com.uniconet.app.presentation.foro.ForoViewModel
-import com.uniconet.app.ui.theme.AzulAccionUni
-import com.uniconet.app.ui.theme.BordeCristal
-import com.uniconet.app.ui.theme.CristalNegro
-import com.uniconet.app.ui.theme.NegroSeccion
-import com.uniconet.app.ui.theme.NegroTarjeta
-import com.uniconet.app.ui.theme.PaletaEstudiante
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.presentation.theme.AzulAccionUni
+import com.uniconet.app.presentation.theme.BordeCristal
+import com.uniconet.app.presentation.theme.CristalNegro
+import com.uniconet.app.presentation.theme.NegroSeccion
+import com.uniconet.app.presentation.theme.NegroTarjeta
+import com.uniconet.app.presentation.theme.PaletaEstudiante
+import com.uniconet.app.presentation.theme.TextoSecundario
 import com.uniconet.app.presentation.components.DialogoVisorArchivo
 
 // Home Estudiante según Figma (43:209) - Recuadros NEGROS.
@@ -68,8 +68,9 @@ fun EstudianteHomeScreen(
     onIrAAjustes: () -> Unit = {},
     viewModel: ForoViewModel = viewModel(factory = ForoViewModel.factory(LocalContext.current.applicationContext as android.app.Application))
 ) {
-    val anuncios by viewModel.anuncios.collectAsState()
-    val comentarios by viewModel.comentarios.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val anuncios = state.anuncios
+    val comentarios = state.comentarios
     val visibles = anuncios.filter { !it.borrador }
     var archivoAVer by remember { mutableStateOf<Pair<String, String>?>(null) }
     var anuncioExpandido by remember { mutableStateOf<String?>(null) }
@@ -101,7 +102,7 @@ fun EstudianteHomeScreen(
                             Icon(Icons.Default.Person, contentDescription = "Perfil", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("¡Hola, Sebas!", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("¡Hola, Estudiante!", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Spacer(modifier = Modifier.width(8.dp))
                     }
                 }

@@ -1,70 +1,66 @@
 package com.uniconet.app.presentation.estudiante
 
 import android.app.Application
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.uniconet.app.data.AuthRepository
-import kotlinx.coroutines.flow.SharingStarted
+import com.uniconet.app.UniconetApplication
+import com.uniconet.app.core.util.Constantes
+import com.uniconet.app.domain.repository.AuthRepository
+import com.uniconet.app.domain.usecase.LoginUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class EstudianteViewModel(application: Application) : AndroidViewModel(application) {
+class EstudianteViewModel(
+    private val repo: AuthRepository,
+    private val loginUseCase: LoginUseCase
+) : ViewModel() {
 
-    private val repo = AuthRepository(application.applicationContext)
+    private val _uiState = MutableStateFlow(EstudianteUiState())
+    val uiState: StateFlow<EstudianteUiState> = _uiState.asStateFlow()
 
-    var correo by mutableStateOf("")
-        private set
-
-    var contrasena by mutableStateOf("")
-        private set
-
-    var error by mutableStateOf<String?>(null)
-        private set
-
-    var passActual by mutableStateOf("sebas")
-        private set
-
-    val sesionActiva: StateFlow<Boolean> = repo.sesionEstudianteActiva.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), false
-    )
+    private var passActual = Constantes.PASS_ESTUDIANTE_DEFAULT
 
     init {
         viewModelScope.launch {
-            repo.passEstudiante.collectLatest { passActual = it }
+            repo.passEstudiante.collect { passActual = it }
+        }
+        viewModelScope.launch {
+            repo.sesionEstudianteActiva.collect { activa ->
+                _uiState.update { it.copy(sesionActiva = activa) }
+            }
         }
     }
 
     fun onCorreoChange(nuevo: String) {
-        correo = nuevo
-        error = null
+        _uiState.update { it.copy(correo = nuevo, error = null) }
     }
 
     fun onContrasenaChange(nueva: String) {
-        contrasena = nueva
-        error = null
+        _uiState.update { it.copy(contrasena = nueva, error = null) }
     }
 
-    fun onIniciarClick(): Boolean {
-        if (correo.isBlank() || contrasena.isBlank()) {
-            error = "Completa todos los campos"
-            return false
+    fun onIniciarClick(onExito: () -> Unit = {}) {
+        val estado = _uiState.value
+        viewModelScope.launch {
+            _uiState.update { it.copy(cargando = true, error = null) }
+            loginUseCase(estado.correo, estado.contrasena, Constantes.ROL_ESTUDIANTE)
+                .onSuccess {
+                    _uiState.update { it.copy(cargando = false, sesionActiva = true, error = null) }
+                    onExito()
+                }
+                .onFailure { e ->
+                    _uiState.update {
+                        it.copy(
+                            cargando = false,
+                            error = e.message ?: "No se pudo iniciar sesión"
+                        )
+                    }
+                }
         }
-        if (!correo.trim().equals("sebas@gmail.com", ignoreCase = true)) {
-            error = "Correo incorrecto. Revisa tu correo y vuelve a intentar."
-            return false
-        }
-        if (contrasena != passActual) {
-            error = "Contraseña incorrecta. Inténtalo de nuevo."
-            return false
-        }
-        error = null
-        viewModelScope.launch { repo.setSesionEstudiante(true) }
-        return true
     }
 
     fun cerrarSesion() {
@@ -73,47 +69,48 @@ class EstudianteViewModel(application: Application) : AndroidViewModel(applicati
 
     fun cambiarContrasena(actual: String, nueva: String, confirmar: String): Boolean {
         if (actual != passActual) {
-            error = "La contraseña actual es incorrecta"
+            _uiState.update { it.copy(error = "La contraseña actual es incorrecta") }
             return false
         }
-        if (nueva.length < 4) {
-            error = "La nueva contraseña debe tener mínimo 4 caracteres"
+        if (nueva.length < Constantes.MIN_PASS_LENGTH) {
+            _uiState.update { it.copy(error = "La nueva contraseña debe tener mínimo ${Constantes.MIN_PASS_LENGTH} caracteres") }
             return false
         }
         if (nueva != confirmar) {
-            error = "Las contraseñas nuevas no coinciden"
+            _uiState.update { it.copy(error = "Las contraseñas nuevas no coinciden") }
             return false
         }
         viewModelScope.launch {
             repo.setPassEstudiante(nueva)
         }
         passActual = nueva
-        error = null
+        _uiState.update { it.copy(error = null) }
         return true
     }
 
     fun recuperarContrasena(nueva: String, confirmar: String): Boolean {
-        if (nueva.length < 4) {
-            error = "La nueva contraseña debe tener mínimo 4 caracteres"
+        if (nueva.length < Constantes.MIN_PASS_LENGTH) {
+            _uiState.update { it.copy(error = "La nueva contraseña debe tener mínimo ${Constantes.MIN_PASS_LENGTH} caracteres") }
             return false
         }
         if (nueva != confirmar) {
-            error = "Las contraseñas nuevas no coinciden"
+            _uiState.update { it.copy(error = "Las contraseñas nuevas no coinciden") }
             return false
         }
         viewModelScope.launch {
             repo.setPassEstudiante(nueva)
         }
         passActual = nueva
-        error = null
+        _uiState.update { it.copy(error = null) }
         return true
     }
 
     companion object {
-        fun factory(application: Application): androidx.lifecycle.ViewModelProvider.Factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+        fun factory(application: Application): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return EstudianteViewModel(application) as T
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                val container = (application as UniconetApplication).container
+                return EstudianteViewModel(container.authRepository, container.loginUseCase) as T
             }
         }
     }

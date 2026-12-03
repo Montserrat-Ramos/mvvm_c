@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.uniconet.app.data.NotificacionHelper
+import com.uniconet.app.core.notifications.NotificacionHelper
 
 // Opción de Notificaciones con permiso real y prueba local.
 // Pide POST_NOTIFICATIONS en Android 13+ y muestra notificación de prueba.

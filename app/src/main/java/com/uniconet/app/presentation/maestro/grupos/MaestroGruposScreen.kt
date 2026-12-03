@@ -22,7 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,11 +42,11 @@ import com.uniconet.app.presentation.components.PildoraUniConect
 import com.uniconet.app.presentation.components.SeccionNegra
 import com.uniconet.app.presentation.components.TarjetaNegra
 import com.uniconet.app.presentation.grupos.GruposViewModel
-import com.uniconet.app.ui.theme.AzulAccionUni
-import com.uniconet.app.ui.theme.BordeCristal
-import com.uniconet.app.ui.theme.CristalNegro
-import com.uniconet.app.ui.theme.PaletaMaestro
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.presentation.theme.AzulAccionUni
+import com.uniconet.app.presentation.theme.BordeCristal
+import com.uniconet.app.presentation.theme.CristalNegro
+import com.uniconet.app.presentation.theme.PaletaMaestro
+import com.uniconet.app.presentation.theme.TextoSecundario
 
 // Grupos_Especiales Maestro según Figma (105:722) - Funcional con base local.
 // Maestro acepta/deniega solicitudes creadas por Estudiantes.
@@ -59,7 +59,8 @@ fun MaestroGruposScreen(
     var mostrarExito by remember { mutableStateOf(false) }
     var mensajeExito by remember { mutableStateOf("") }
 
-    val grupos by viewModel.grupos.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val grupos = state.grupos
     val pendientes = grupos.filter { it.estado.contains("Pendiente", ignoreCase = true) }
 
     FondoDegradado(paleta = PaletaMaestro) {

@@ -8,9 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import com.uniconet.app.ui.theme.PaletaEstudiante
-import com.uniconet.app.ui.theme.PaletaMaestro
-import com.uniconet.app.ui.theme.PaletaPerfil
+import com.uniconet.app.presentation.theme.PaletaEstudiante
+import com.uniconet.app.presentation.theme.PaletaMaestro
+import com.uniconet.app.presentation.theme.PaletaPerfil
 
 @Composable
 fun FondoDegradado(

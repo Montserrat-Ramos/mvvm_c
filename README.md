@@ -1,122 +1,88 @@
-# Uniconet (ProjecMovil)
+# UniConect (ProjecMovil)
 
-Aplicación Android (Jetpack Compose) para la gestión académica de **Estudiantes** y **Maestros**: biblioteca/libros, foro de anuncios, grupos especiales y ajustes de cuenta. Incluye consumo de API REST en AWS, persistencia local y integraciones de cámara/galería, autenticación biométrica y visualización de PDF.
-
-## Características principales
-
-- **Roles:** Estudiante y Maestro con flujos y navegación diferenciados.
-- **Biblioteca:** listado de libros, subida (maestro) y descarga/visualización (estudiante).
-- **Foro:** publicación de anuncios por el maestro, comentarios y archivos adjuntos.
-- **Grupos especiales:** creación de solicitudes (estudiante) y gestión/aceptación o rechazo (maestro).
-- **Ajustes:** notificaciones, cambio de contraseña y cierre de sesión.
-- **API en AWS:** sincronización de libros, anuncios y grupos con backend FastAPI + MySQL (`http://52.7.137.127:8080/api/`).
-- **Persistencia local:** caché y datos locales con DataStore (sesión, preferencias y contenido), con recuperación tras reiniciar la app.
-
-## Integraciones implementadas
-
-1. **Cámara / Galería (Maestro, Foro):** al crear/publicar un anuncio, el selector de adjuntos permite tomar foto con la cámara, elegir imagen de la galería o seleccionar archivos (PDF/DOCX, etc.). Usa `ActivityResultContracts`, permisos de cámara y `FileProvider`.
-2. **Autenticación biométrica:** si la sesión del rol (estudiante/maestro) ya estaba iniciada, al volver a la pantalla de acceso se solicita huella/biometría para continuar (`androidx.biometric`). Si el dispositivo no tiene biometría disponible/enrolada, se permite continuar con la sesión activa.
-3. **PDF / Visor de archivos:** visualización integrada de archivos adjuntos (previsualización de PDF con `PdfRenderer`, imágenes y apertura con visor del sistema cuando aplica) en flujos reales de biblioteca/foro.
-
-## Arquitectura (MVVM)
-
-Separación por capas:
-
-- **UI (`app/src/main/java/com/uniconet/app/presentation/...`, `ui/`, `navigation/`)**: pantallas en Jetpack Compose que observan estado expuesto por ViewModels (`StateFlow`/`collectAsState`) y disparan acciones.
-- **ViewModel (`...ViewModel.kt`)**: coordina estado de UI y casos de uso, expone flujos y maneja eventos de pantalla.
-- **Repositorio / Datos (`data/`)**: acceso a datos locales (DataStore) y sincronización con API cuando corresponde (`BookRepository`, `ForoRepository`, `GrupoRepository`, `AuthRepository`).
-- **Red (`network/`)**: cliente Retrofit/OkHttp, configuración (`ApiConfig`, `NetworkModule`) e interfaz de endpoints (`UniconetApi`, DTOs).
-
-**Flujo de datos (ejemplo):** `API (FastAPI) → Repository → ViewModel (StateFlow) → UI (Compose)`.
+Aplicación Android nativa (Kotlin + Jetpack Compose) para la comunidad universitaria. Soporta dos perfiles (**Estudiante** y **Maestro**) con módulos de foro/anuncios, biblioteca, grupos especiales, reseñas y ajustes.
 
 ## Stack técnico
 
-- **Lenguaje:** Kotlin
-- **UI:** Jetpack Compose, Material 3, Navigation Compose
-- **Arquitectura/estado:** ViewModel, StateFlow, coroutines
-- **Red:** Retrofit, OkHttp (logging), kotlinx.serialization
-- **Persistencia:** DataStore (Preferences)
-- **Biometría:** androidx.biometric
-- **Build:** Gradle (Kotlin DSL), AGP
-- **SDK:** `compileSdk` 37, `targetSdk` 37, `minSdk` 24
+- **Lenguaje:** Kotlin 2.2.10
+- **UI:** Jetpack Compose + Material 3 (Compose BOM 2026.02.01)
+- **Arquitectura:** MVVM (`presentation/domain/data/di`)
+- **Navegación:** Navigation Compose
+- **Asincronía:** Kotlin Coroutines + Flow / StateFlow
+- **Red:** Retrofit 2.11.0 + OkHttp 4.12.0 + Kotlinx Serialization 1.7.3
+- **Persistencia local:** Room 2.7.2 (SQLite, `uniconet.db`) + DataStore Preferences 1.1.1
+- **Almacenamiento de archivos:** almacenamiento interno (`FileStorageHelper`, `BookDownloadHelper`, `MaestroArchivoHelper`)
+- **Otros:** Biometric, Camera/FileProvider, PdfRenderer, KSP
 
-## Backend (API)
+## Configuración del proyecto
 
-- **Base URL:** `http://52.7.137.127:8080/api/` (configurada en `network/ApiConfig.kt`)
-- **Servidor:** FastAPI + MySQL en AWS EC2 (ver `server/README.md` para despliegue y esquema).
-- **Endpoints principales:** auth, libros (`/books`), foro/anuncios y comentarios (`/foro/anuncios`), grupos (`/grupos`), salud (`/health`), uploads.
+- **applicationId:** `com.uniconet.app`
+- **versionName:** `vp.26.3.2`
+- **versionCode:** `1`
+- **minSdk:** 24
+- **targetSdk / compileSdk:** 37
+- **AGP:** 9.4.1
 
-> Nota: el login/cambio de contraseña en la app funciona actualmente con validación local; la sincronización remota está implementada principalmente para biblioteca, foro y grupos.
+## API
 
-## Requisitos
+La URL base se configura por build type en `app/build.gradle.kts` mediante `BuildConfig.API_BASE_URL`:
 
-- Android Studio (versión reciente recomendada)
-- JDK 11+ (según configuración del proyecto)
-- Android SDK (plataformas/herramientas compatibles con `compileSdk 37`)
-- Dispositivo o emulador Android (API 24+)
-- Conexión a internet para consumir la API
+- **Debug:** `http://52.7.137.127:8080/api/`
+- **Release:** `https://api.uniconet.app/v1/api/`
 
-## Configuración y ejecución
+Endpoints principales (`UniconetApi.kt`): `auth/login`, `auth/change-password`, `books`, `foro/anuncios`, `foro/anuncios/{id}/comentarios`, `grupos`, `grupos/{id}/accion`.
 
-1. Clona/abre el proyecto `ProjecMovil` en Android Studio.
-2. Verifica `local.properties`/SDK y sincroniza Gradle (**Sync Project with Gradle Files**).
-3. (Opcional) Ajusta la URL del backend en `app/src/main/java/com/uniconet/app/network/ApiConfig.kt` si cambia la IP/dominio.
-4. Selecciona un dispositivo/emulador y ejecuta **Run > Run 'app'**.
+## Estructura (resumen)
 
-### Compilar desde terminal
-
-```bash
-cd /ruta/a/ProjecMovil
-export ANDROID_HOME=~/Android/Sdk
-./gradlew :app:assembleDebug
-```
-
-APK generado:
-- `app/build/outputs/apk/debug/app-debug.apk`
-
-Instalación por ADB:
-
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-## Permisos relevantes
-
-- `INTERNET`, `ACCESS_NETWORK_STATE`: consumo de API.
-- `CAMERA` (+ `uses-feature` opcional): captura de fotos para adjuntos en foro.
-- `USE_BIOMETRIC`: autenticación biométrica.
-
-## Persistencia local
-
-Se utiliza **DataStore** para:
-- estado de sesión por rol (biometría),
-- credenciales/configuración local de acceso,
-- caché y datos locales de libros, foro y grupos,
-- estado de descargas/adjuntos según flujo.
-
-Esto permite conservar información relevante entre reinicios de la aplicación.
-
-## Estructura relevante
-
-```
+```text
 app/src/main/java/com/uniconet/app/
-  data/          # Repositorios, modelos, DataStore, helpers
-  network/       # ApiConfig, Retrofit, UniconetApi, DTOs
-  navigation/    # NavHost y rutas
-  presentation/  # Pantallas y ViewModels por módulo/rol
-  ui/            # Tema y componentes UI
-server/          # Backend FastAPI + MySQL (schema, README)
+├── core/                # util, biometric, notifications
+├── data/
+│   ├── local/           # Room (database/dao/entity), SessionManager, helpers de archivos
+│   ├── remote/          # api, dto, mapper
+│   └── repository/      # implementaciones de repositorios
+├── di/                  # AppContainer, NetworkModule, ViewModelFactory
+├── domain/              # model, repository, usecase
+├── navigation/          # AppNavigation, Rutas
+└── presentation/        # pantallas, viewmodels, ui states, components, theme
 ```
 
-## Notas y limitaciones conocidas
+## Ejecución
 
-- Algunos flujos aún son locales o parciales frente a la API (p. ej. login con validación local, likes/listado completo de comentarios, subida de archivos al endpoint de uploads).
-- Las listas pueden no mostrar estados explícitos de carga/error/sin conexión en todas las pantallas; ante fallos de red se usan caches/fallbacks locales.
-- Para biometría en emulador, configura una huella en el sistema del emulador.
+1. Abrir el proyecto en Android Studio y sincronizar Gradle.
+2. Verificar SDK local (`local.properties`, no versionado).
+3. Ejecutar en dispositivo/emulador Android API 24+.
 
-## Evidencias / entregables
+### Compilación por terminal
 
-- Código fuente versionado (Git).
-- APK instalable (debug): `app/build/outputs/apk/debug/app-debug.apk`.
-- Documentación: este `README.md` y `server/README.md`.
-- Evidencias visuales: capturas/video del flujo (agregar según entrega).
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+```
+
+## Firma release (APK/AAB)
+
+La configuración de firma lee `keystore.properties` (no versionado) desde la raíz del proyecto. Variables esperadas:
+
+```properties
+storeFile=MVVM.jks
+storePassword=***
+keyAlias=***
+keyPassword=***
+```
+
+Generar artefactos firmados:
+
+```bash
+./gradlew :app:assembleRelease :app:bundleRelease
+```
+
+Salidas:
+- `app/build/outputs/apk/release/app-release.apk`
+- `app/build/outputs/bundle/release/app-release.aab`
+
+## Notas
+
+- `local.properties`, `keystore.properties`, `*.jks` y `*.keystore` deben permanecer fuera de Git.
+- La app usa caché local en Room y fallback local en repositorios cuando la API no responde.
+- Algunas funciones dependen de la disponibilidad del backend y de configuración de dispositivo (biometría, cámara, notificaciones).

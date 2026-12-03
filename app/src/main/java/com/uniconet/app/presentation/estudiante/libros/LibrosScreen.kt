@@ -28,7 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.uniconet.app.data.Book
+import com.uniconet.app.domain.model.Book
 import com.uniconet.app.presentation.biblioteca.BibliotecaViewModel
 import com.uniconet.app.presentation.components.AlertaExitoGenerica
 import com.uniconet.app.presentation.components.BarraInferior
@@ -52,11 +52,11 @@ import com.uniconet.app.presentation.components.FondoDegradado
 import com.uniconet.app.presentation.components.PildoraUniConect
 import com.uniconet.app.presentation.components.SeccionNegra
 import com.uniconet.app.presentation.components.TarjetaNegra
-import com.uniconet.app.ui.theme.AzulAccionUni
-import com.uniconet.app.ui.theme.BordeCristal
-import com.uniconet.app.ui.theme.CristalNegro
-import com.uniconet.app.ui.theme.PaletaEstudiante
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.presentation.theme.AzulAccionUni
+import com.uniconet.app.presentation.theme.BordeCristal
+import com.uniconet.app.presentation.theme.CristalNegro
+import com.uniconet.app.presentation.theme.PaletaEstudiante
+import com.uniconet.app.presentation.theme.TextoSecundario
 
 // Biblioteca / Libros Estudiante según Figma (65:11, 105:298, 85:411) - Recuadros NEGROS.
 // Descarga, visualización de archivos y compartir funcionales.
@@ -77,7 +77,8 @@ fun LibrosScreen(
     var archivoAVer by remember { mutableStateOf<Pair<String, String>?>(null) }
     val context = LocalContext.current
 
-    val libros by viewModel.libros.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val libros = state.libros
 
     val filtrados = libros.filter { libro ->
         val ok = libro.titulo.contains(busqueda, ignoreCase = true) ||
@@ -105,7 +106,7 @@ fun LibrosScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 110.dp)
         ) {
             EncabezadoConPerfil(
-                nombre = "¡Hola, Sebas!",
+                nombre = "¡Hola, Estudiante!",
                 onClickPerfil = onIrAAjustes,
                 onRegresar = onRegresar
             )

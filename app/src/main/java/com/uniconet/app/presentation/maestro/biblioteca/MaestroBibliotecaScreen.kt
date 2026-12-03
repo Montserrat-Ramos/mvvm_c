@@ -29,7 +29,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,8 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
-import com.uniconet.app.data.MaestroArchivoHelper
-import com.uniconet.app.data.FileStorageHelper
+import com.uniconet.app.data.local.MaestroArchivoHelper
+import com.uniconet.app.data.local.FileStorageHelper
 import com.uniconet.app.presentation.biblioteca.BibliotecaViewModel
 import com.uniconet.app.presentation.components.AlertaExitoGenerica
 import com.uniconet.app.presentation.components.BarraInferiorMaestro
@@ -53,11 +53,11 @@ import com.uniconet.app.presentation.components.PildoraUniConect
 import com.uniconet.app.presentation.components.SelectorArchivo
 import com.uniconet.app.presentation.components.SeccionNegra
 import com.uniconet.app.presentation.components.TarjetaNegra
-import com.uniconet.app.ui.theme.AzulAccionUni
-import com.uniconet.app.ui.theme.BordeCristal
-import com.uniconet.app.ui.theme.CristalNegro
-import com.uniconet.app.ui.theme.PaletaMaestro
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.presentation.theme.AzulAccionUni
+import com.uniconet.app.presentation.theme.BordeCristal
+import com.uniconet.app.presentation.theme.CristalNegro
+import com.uniconet.app.presentation.theme.PaletaMaestro
+import com.uniconet.app.presentation.theme.TextoSecundario
 
 // Biblioteca Maestro (admin) según Figma (134:119) - Recuadros NEGROS.
 // Subida funcional con base local (DataStore Uniconet).
@@ -78,7 +78,8 @@ fun MaestroBibliotecaScreen(
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
-    val libros by viewModel.libros.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val libros = state.libros
     val filtrado = libros.filter {
         it.titulo.contains(busqueda, ignoreCase = true) || it.autor.contains(busqueda, ignoreCase = true)
     }

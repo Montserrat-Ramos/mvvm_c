@@ -1,63 +1,93 @@
 package com.uniconet.app.presentation.foro
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.uniconet.app.data.Anuncio
-import com.uniconet.app.data.ComentarioForo
-import com.uniconet.app.data.ForoRepository
-import kotlinx.coroutines.flow.SharingStarted
+import com.uniconet.app.UniconetApplication
+import com.uniconet.app.domain.repository.ForoRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class ForoViewModel(application: Application) : AndroidViewModel(application) {
+class ForoViewModel(
+    private val repo: ForoRepository
+) : ViewModel() {
 
-    private val repo = ForoRepository(application.applicationContext)
-
-    val anuncios: StateFlow<List<Anuncio>> = repo.anuncios.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
-    )
-
-    val comentarios: StateFlow<List<ComentarioForo>> = repo.comentarios.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
-    )
+    private val _uiState = MutableStateFlow(ForoUiState())
+    val uiState: StateFlow<ForoUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch { repo.refresh() }
+        viewModelScope.launch {
+            repo.anuncios.collect { anuncios ->
+                _uiState.update { it.copy(anuncios = anuncios) }
+            }
+        }
+        viewModelScope.launch {
+            repo.comentarios.collect { comentarios ->
+                _uiState.update { it.copy(comentarios = comentarios) }
+            }
+        }
+        viewModelScope.launch {
+            runCatching { repo.refresh() }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+        }
     }
 
     fun publicar(titulo: String, contenido: String, destinatarios: String, archivoNombre: String = "") {
-        viewModelScope.launch { repo.publicar(titulo, contenido, destinatarios, archivoNombre) }
+        viewModelScope.launch {
+            _uiState.update { it.copy(publicando = true, error = null) }
+            runCatching { repo.publicar(titulo, contenido, destinatarios, archivoNombre) }
+                .onSuccess { _uiState.update { it.copy(mensaje = "Anuncio publicado") } }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+            _uiState.update { it.copy(publicando = false) }
+        }
     }
 
     fun guardarBorrador(titulo: String, contenido: String, destinatarios: String, archivoNombre: String = "") {
-        viewModelScope.launch { repo.guardarBorrador(titulo, contenido, destinatarios, archivoNombre) }
+        viewModelScope.launch {
+            runCatching { repo.guardarBorrador(titulo, contenido, destinatarios, archivoNombre) }
+                .onSuccess { _uiState.update { it.copy(mensaje = "Borrador guardado") } }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+        }
     }
 
     fun eliminar(id: String) {
-        viewModelScope.launch { repo.eliminar(id) }
+        viewModelScope.launch {
+            runCatching { repo.eliminar(id) }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+        }
     }
 
     fun toggleLike(id: String) {
-        viewModelScope.launch { repo.toggleLike(id) }
+        viewModelScope.launch {
+            runCatching { repo.toggleLike(id) }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+        }
     }
 
     fun agregarComentario(anuncioId: String, autor: String, texto: String) {
-        viewModelScope.launch { repo.agregarComentario(anuncioId, autor, texto) }
+        viewModelScope.launch {
+            runCatching { repo.agregarComentario(anuncioId, autor, texto) }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+        }
     }
 
     fun eliminarComentario(id: String) {
-        viewModelScope.launch { repo.eliminarComentario(id) }
+        viewModelScope.launch {
+            runCatching { repo.eliminarComentario(id) }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+        }
     }
 
     companion object {
         fun factory(application: Application): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return ForoViewModel(application) as T
+                val container = (application as UniconetApplication).container
+                return ForoViewModel(container.foroRepository) as T
             }
         }
     }

@@ -34,7 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uniconet.app.BuildConfig
 import com.uniconet.app.presentation.components.AlertaCerrarSesion
 import com.uniconet.app.presentation.components.AlertaExitoGenerica
 import com.uniconet.app.presentation.components.BarraInferiorMaestro
@@ -43,7 +45,7 @@ import com.uniconet.app.presentation.components.EncabezadoConPerfil
 import com.uniconet.app.presentation.components.FilaNotificaciones
 import com.uniconet.app.presentation.components.FondoDegradado
 import com.uniconet.app.presentation.maestro.MaestroViewModel
-import com.uniconet.app.ui.theme.PaletaMaestro
+import com.uniconet.app.presentation.theme.PaletaMaestro
 
 @Composable
 fun MaestroAjustesScreen(
@@ -52,6 +54,7 @@ fun MaestroAjustesScreen(
     onNavegar: (String) -> Unit = {},
     viewModel: MaestroViewModel = viewModel(factory = MaestroViewModel.factory(LocalContext.current.applicationContext as android.app.Application))
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     var mostrarConfirmacion by remember { mutableStateOf(false) }
     var mostrarCambiar by remember { mutableStateOf(false) }
     var mostrarExito by remember { mutableStateOf(false) }
@@ -121,7 +124,7 @@ fun MaestroAjustesScreen(
 
         DialogoCambiarContrasena(
             visible = mostrarCambiar,
-            error = viewModel.error,
+            error = state.error,
             onCancelar = { mostrarCambiar = false },
             onGuardar = { actual, nueva, confirmar ->
                 if (viewModel.cambiarContrasena(actual, nueva, confirmar)) {
@@ -138,6 +141,15 @@ fun MaestroAjustesScreen(
             mensaje = "Tu nueva contraseña ya quedó guardada. La próxima vez entra con la nueva.",
             textoBoton = "Aceptar",
             onAceptar = { mostrarExito = false }
+        )
+
+        Text(
+            text = BuildConfig.VERSION_NAME,
+            fontSize = 10.sp,
+            color = Color.White.copy(alpha = 0.7f),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 44.dp, end = 16.dp)
         )
     }
 }

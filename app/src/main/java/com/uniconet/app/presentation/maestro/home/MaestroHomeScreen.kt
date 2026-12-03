@@ -38,7 +38,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
-import com.uniconet.app.data.FileStorageHelper
+import com.uniconet.app.data.local.FileStorageHelper
 import com.uniconet.app.presentation.components.AlertaExitoGenerica
 import com.uniconet.app.presentation.components.BarraInferiorMaestro
 import com.uniconet.app.presentation.components.DialogoVisorArchivo
@@ -60,13 +60,13 @@ import com.uniconet.app.presentation.components.FondoDegradado
 import com.uniconet.app.presentation.components.SeccionComentarios
 import com.uniconet.app.presentation.components.SelectorArchivo
 import com.uniconet.app.presentation.foro.ForoViewModel
-import com.uniconet.app.ui.theme.AzulAccionUni
-import com.uniconet.app.ui.theme.BordeCristal
-import com.uniconet.app.ui.theme.CristalNegro
-import com.uniconet.app.ui.theme.NegroSeccion
-import com.uniconet.app.ui.theme.NegroTarjeta
-import com.uniconet.app.ui.theme.PaletaMaestro
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.presentation.theme.AzulAccionUni
+import com.uniconet.app.presentation.theme.BordeCristal
+import com.uniconet.app.presentation.theme.CristalNegro
+import com.uniconet.app.presentation.theme.NegroSeccion
+import com.uniconet.app.presentation.theme.NegroTarjeta
+import com.uniconet.app.presentation.theme.PaletaMaestro
+import com.uniconet.app.presentation.theme.TextoSecundario
 
 // Home Maestro según Figma (105:641 / 134:21) - Foro funcional con base local.
 // Maestro crea/anuncia, ve y borra. Estudiante ve lo mismo.
@@ -92,8 +92,9 @@ fun MaestroHomeScreen(
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
-    val anuncios by viewModel.anuncios.collectAsState()
-    val comentarios by viewModel.comentarios.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val anuncios = state.anuncios
+    val comentarios = state.comentarios
 
     FondoDegradado(paleta = PaletaMaestro) {
         Column(

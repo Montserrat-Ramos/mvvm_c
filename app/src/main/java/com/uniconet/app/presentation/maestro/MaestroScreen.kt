@@ -38,7 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,11 +60,11 @@ import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uniconet.app.R
-import com.uniconet.app.data.BiometricHelper
+import com.uniconet.app.core.biometric.BiometricHelper
 import com.uniconet.app.presentation.components.FondoDegradado
-import com.uniconet.app.ui.theme.BotonPrincipal
-import com.uniconet.app.ui.theme.PaletaMaestro
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.presentation.theme.BotonPrincipal
+import com.uniconet.app.presentation.theme.PaletaMaestro
+import com.uniconet.app.presentation.theme.TextoSecundario
 
 @Composable
 fun MaestroScreen(
@@ -75,7 +75,7 @@ fun MaestroScreen(
     var mostrarContrasena by remember { mutableStateOf(false) }
     var mostrarOlvide by remember { mutableStateOf(false) }
     var mostrarExito by remember { mutableStateOf(false) }
-    val sesionActiva by viewModel.sesionActiva.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var biometriaSolicitada by remember { mutableStateOf(false) }
 
@@ -91,18 +91,18 @@ fun MaestroScreen(
                     if (auto) biometriaSolicitada = false
                 }
             )
-        } else if (sesionActiva) {
+        } else if (state.sesionActiva) {
             onLoginExitoso()
         } else if (auto) {
             biometriaSolicitada = false
         }
     }
 
-    LaunchedEffect(sesionActiva) {
-        if (sesionActiva && !biometriaSolicitada) {
+    LaunchedEffect(state.sesionActiva) {
+        if (state.sesionActiva && !biometriaSolicitada) {
             biometriaSolicitada = true
             iniciarConHuella(auto = true)
-        } else if (!sesionActiva) {
+        } else if (!state.sesionActiva) {
             biometriaSolicitada = false
         }
     }
@@ -214,7 +214,7 @@ fun MaestroScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
-                        value = viewModel.correo,
+                        value = state.correo,
                         onValueChange = { viewModel.onCorreoChange(it) },
                         placeholder = { Text("Ej: nombre@institucion.edu", color = Color(0xFF8A8D98)) },
                         leadingIcon = {
@@ -238,7 +238,7 @@ fun MaestroScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
-                        value = viewModel.contrasena,
+                        value = state.contrasena,
                         onValueChange = { viewModel.onContrasenaChange(it) },
                         placeholder = { Text("********", color = Color(0xFF8A8D98)) },
                         leadingIcon = {
@@ -259,7 +259,7 @@ fun MaestroScreen(
                         colors = camposBlancos(),
                         visualTransformation = if (mostrarContrasena) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { if (viewModel.onIniciarClick()) onLoginExitoso() }),
+                        keyboardActions = KeyboardActions(onDone = { viewModel.onIniciarClick(onLoginExitoso) }),
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -278,7 +278,7 @@ fun MaestroScreen(
                         )
                     }
 
-                    viewModel.error?.let {
+                    state.error?.let {
                         Spacer(modifier = Modifier.height(12.dp))
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -299,7 +299,7 @@ fun MaestroScreen(
 
                     Button(
                         onClick = {
-                            if (viewModel.onIniciarClick()) onLoginExitoso()
+                            viewModel.onIniciarClick(onLoginExitoso)
                         },
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -314,7 +314,7 @@ fun MaestroScreen(
                         Text("Iniciar sesión", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     }
 
-                    if (sesionActiva) {
+                    if (state.sesionActiva) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Button(
                             onClick = { iniciarConHuella() },
@@ -349,8 +349,8 @@ fun MaestroScreen(
 
         com.uniconet.app.presentation.components.DialogoOlvideContrasena(
             visible = mostrarOlvide,
-            correo = viewModel.correo.ifBlank { "maestro@gmail.com" },
-            error = viewModel.error,
+            correo = state.correo.ifBlank { "maestro@gmail.com" },
+            error = state.error,
             onCancelar = { mostrarOlvide = false },
             onGuardar = { nueva, confirmar ->
                 if (viewModel.recuperarContrasena(nueva, confirmar)) {

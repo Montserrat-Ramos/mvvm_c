@@ -40,7 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,13 +58,13 @@ import com.uniconet.app.presentation.components.AlertaExitoGenerica
 import com.uniconet.app.presentation.components.BarraInferior
 import com.uniconet.app.presentation.components.FondoDegradado
 import com.uniconet.app.presentation.grupos.GruposViewModel
-import com.uniconet.app.ui.theme.AzulAccionUni
-import com.uniconet.app.ui.theme.BordeCristal
-import com.uniconet.app.ui.theme.CristalNegro
-import com.uniconet.app.ui.theme.NegroSeccion
-import com.uniconet.app.ui.theme.NegroTarjeta
-import com.uniconet.app.ui.theme.PaletaEstudiante
-import com.uniconet.app.ui.theme.TextoSecundario
+import com.uniconet.app.presentation.theme.AzulAccionUni
+import com.uniconet.app.presentation.theme.BordeCristal
+import com.uniconet.app.presentation.theme.CristalNegro
+import com.uniconet.app.presentation.theme.NegroSeccion
+import com.uniconet.app.presentation.theme.NegroTarjeta
+import com.uniconet.app.presentation.theme.PaletaEstudiante
+import com.uniconet.app.presentation.theme.TextoSecundario
 
 // Grupo-especial Estudiante según Figma (43:642) - Funcional con base local.
 // Campos arreglados: vacíos con placeholder (no con texto fijo), con iconos y validación.
@@ -90,7 +90,8 @@ fun ValidarScreen(
     var mostrarEliminado by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    val grupos by viewModel.grupos.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val grupos = state.grupos
     val filtrados = grupos.filter {
         it.nombre.contains(busqueda, ignoreCase = true) ||
                 it.descripcion.contains(busqueda, ignoreCase = true) ||
@@ -123,7 +124,7 @@ fun ValidarScreen(
                             Icon(Icons.Default.Person, contentDescription = "Perfil", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("¡Hola, Sebas!", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("¡Hola, Estudiante!", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Spacer(modifier = Modifier.width(8.dp))
                     }
                 }

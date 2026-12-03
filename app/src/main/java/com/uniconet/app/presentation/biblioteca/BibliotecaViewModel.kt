@@ -1,44 +1,61 @@
 package com.uniconet.app.presentation.biblioteca
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.uniconet.app.data.Book
-import com.uniconet.app.data.BookDownloadHelper
-import com.uniconet.app.data.BookRepository
-import kotlinx.coroutines.flow.SharingStarted
+import com.uniconet.app.UniconetApplication
+import com.uniconet.app.domain.model.Book
+import com.uniconet.app.domain.repository.BookRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 
-class BibliotecaViewModel(application: Application) : AndroidViewModel(application) {
+class BibliotecaViewModel(
+    private val repo: BookRepository,
+    private val descargar: suspend (Book) -> String
+) : ViewModel() {
 
-    private val repo = BookRepository(application.applicationContext)
-
-    val libros: StateFlow<List<Book>> = repo.libros.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
-    )
+    private val _uiState = MutableStateFlow(BibliotecaUiState())
+    val uiState: StateFlow<BibliotecaUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch { repo.refresh() }
+        viewModelScope.launch {
+            repo.libros.collect { libros ->
+                _uiState.update { it.copy(libros = libros) }
+            }
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(cargando = true, error = null) }
+            runCatching { repo.refresh() }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+            _uiState.update { it.copy(cargando = false) }
+        }
     }
 
     fun subirLibro(titulo: String, autor: String, categoria: String, archivoNombre: String = "") {
         viewModelScope.launch {
-            repo.subirLibro(titulo, autor, categoria, archivoNombre)
+            _uiState.update { it.copy(cargando = true, error = null) }
+            runCatching { repo.subirLibro(titulo, autor, categoria, archivoNombre) }
+                .onSuccess { _uiState.update { it.copy(mensaje = "Libro publicado correctamente") } }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+            _uiState.update { it.copy(cargando = false) }
         }
     }
 
     fun descargarLibro(book: Book, onResult: (Boolean, String?) -> Unit) {
         viewModelScope.launch {
+            _uiState.update { it.copy(descargando = true, error = null) }
             try {
-                val ruta = BookDownloadHelper.descargar(getApplication(), book)
+                val ruta = descargar(book)
                 repo.marcarDescargado(book.id)
+                _uiState.update { it.copy(descargando = false, mensaje = "Descarga exitosa: $ruta") }
                 onResult(true, ruta)
             } catch (e: Exception) {
+                _uiState.update { it.copy(descargando = false, error = e.message) }
                 onResult(false, e.message)
             }
         }
@@ -46,15 +63,21 @@ class BibliotecaViewModel(application: Application) : AndroidViewModel(applicati
 
     fun eliminarLibro(id: String) {
         viewModelScope.launch {
-            repo.eliminarLibro(id)
+            runCatching { repo.eliminarLibro(id) }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
         }
+    }
+
+    fun limpiarMensaje() {
+        _uiState.update { it.copy(mensaje = null, error = null) }
     }
 
     companion object {
         fun factory(application: Application): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return BibliotecaViewModel(application) as T
+                val container = (application as UniconetApplication).container
+                return BibliotecaViewModel(container.bookRepository, container.descargarLibro) as T
             }
         }
     }
