@@ -31,6 +31,6 @@ interface AnuncioDao {
     @Transaction
     suspend fun reemplazarTodos(anuncios: List<AnuncioEntity>) {
         limpiar()
-        insertarTodos(anuncios)
+        insertarTodos(anuncios.reversed())
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,6 +103,16 @@ fun MaestroAjustesScreen(
                     OpcionMaestro(icono = Icons.AutoMirrored.Filled.ExitToApp, titulo = "Cerrar sesión", subtitulo = "Salir de tu cuenta actual", onClick = { mostrarConfirmacion = true })
                 }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = BuildConfig.VERSION_NAME,
+                fontSize = 10.sp,
+                color = Color.White.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         BarraInferiorMaestro(
@@ -141,15 +152,6 @@ fun MaestroAjustesScreen(
             mensaje = "Tu nueva contraseña ya quedó guardada. La próxima vez entra con la nueva.",
             textoBoton = "Aceptar",
             onAceptar = { mostrarExito = false }
-        )
-
-        Text(
-            text = BuildConfig.VERSION_NAME,
-            fontSize = 10.sp,
-            color = Color.White.copy(alpha = 0.7f),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 44.dp, end = 16.dp)
         )
     }
 }

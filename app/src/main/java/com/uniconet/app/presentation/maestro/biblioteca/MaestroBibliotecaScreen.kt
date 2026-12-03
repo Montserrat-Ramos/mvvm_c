@@ -89,7 +89,7 @@ fun MaestroBibliotecaScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 110.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 170.dp)
         ) {
             Column {
                 Text("Uniconet", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, letterSpacing = 2.sp)
@@ -190,26 +190,6 @@ fun MaestroBibliotecaScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                OutlinedTextField(
-                    value = busqueda,
-                    onValueChange = { busqueda = it },
-                    placeholder = { Text("Buscar por título o autor", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White.copy(alpha = 0.6f)) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = CristalNegro,
-                        unfocusedContainerColor = CristalNegro,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color.White,
-                        unfocusedBorderColor = BordeCristal
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
                 filtrado.forEach { libro ->
                     TarjetaNegra {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -240,13 +220,34 @@ fun MaestroBibliotecaScreen(
             }
         }
 
-        BarraInferiorMaestro(
-            seleccionado = "Biblioteca",
-            onItemClick = onNavegar,
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp)
-        )
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+        ) {
+            OutlinedTextField(
+                value = busqueda,
+                onValueChange = { busqueda = it },
+                placeholder = { },
+                leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White.copy(alpha = 0.6f)) },
+                singleLine = true,
+                shape = RoundedCornerShape(20.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = CristalNegro,
+                    unfocusedContainerColor = CristalNegro,
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedBorderColor = Color.White,
+                    unfocusedBorderColor = BordeCristal
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            BarraInferiorMaestro(
+                seleccionado = "Biblioteca",
+                onItemClick = onNavegar
+            )
+        }
 
         AlertaExitoGenerica(
             visible = mostrarExito,

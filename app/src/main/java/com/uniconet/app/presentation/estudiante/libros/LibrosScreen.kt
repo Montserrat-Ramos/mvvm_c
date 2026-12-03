@@ -103,7 +103,7 @@ fun LibrosScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 110.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 170.dp)
         ) {
             EncabezadoConPerfil(
                 nombre = "¡Hola, Estudiante!",
@@ -112,14 +112,6 @@ fun LibrosScreen(
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-
-            BuscadorUniConect(
-                valor = busqueda,
-                onValorChange = { busqueda = it },
-                placeholder = "Buscar libros, temas o maestros"
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
 
             SeccionNegra {
                 Row(
@@ -370,13 +362,22 @@ fun LibrosScreen(
             }
         }
 
-        BarraInferior(
-            seleccionado = "Libros",
-            onItemClick = onNavegar,
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp)
-        )
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+        ) {
+            BuscadorUniConect(
+                valor = busqueda,
+                onValorChange = { busqueda = it },
+                placeholder = ""
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            BarraInferior(
+                seleccionado = "Libros",
+                onItemClick = onNavegar
+            )
+        }
 
         AlertaExitoGenerica(
             visible = mostrarDescarga,

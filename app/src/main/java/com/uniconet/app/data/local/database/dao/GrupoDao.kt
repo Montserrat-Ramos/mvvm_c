@@ -34,6 +34,6 @@ interface GrupoDao {
     @Transaction
     suspend fun reemplazarTodos(grupos: List<GrupoEntity>) {
         limpiar()
-        insertarTodos(grupos)
+        insertarTodos(grupos.reversed())
     }
 }

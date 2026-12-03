@@ -118,7 +118,7 @@ fun InicioScreen(
 
             TarjetaPerfil(
                 titulo = "Estudiante",
-                descripcion = "Accede a tus materias y recursos",
+                descripcion = "Accede a tus materias",
                 imagen = R.drawable.alumno,
                 onClick = {
                     viewModel.onSeleccionarEstudianteClick()

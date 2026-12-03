@@ -24,8 +24,8 @@ android {
         applicationId = "com.uniconet.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "vp.26.3.2"
+        versionCode = 3
+        versionName = "vp.26.3.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -48,11 +48,11 @@ android {
     buildTypes {
         debug {
             // Backend AWS de desarrollo (IP elástica).
-            buildConfigField("String", "API_BASE_URL", "\"http://52.7.137.127:8080/api/\"")
+            buildConfigField("String", "API_BASE_URL", "\"http://54.196.113.121:8080/api/\"")
         }
         release {
-            // Backend AWS de producción: HTTPS y versión de API /v1/.
-            buildConfigField("String", "API_BASE_URL", "\"https://api.uniconet.app/v1/api/\"")
+            // Backend AWS (IP pública actual).
+            buildConfigField("String", "API_BASE_URL", "\"http://54.196.113.121:8080/api/\"")
             signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = false

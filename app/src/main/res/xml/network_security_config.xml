@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Release: solo HTTPS. El tráfico en claro queda prohibido. -->
+<!-- Permite HTTP al servidor de desarrollo/pruebas en EC2. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">54.196.113.121</domain>
+    </domain-config>
 </network-security-config>

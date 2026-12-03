@@ -37,6 +37,6 @@ interface BookDao {
     @Transaction
     suspend fun reemplazarTodos(books: List<BookEntity>) {
         limpiar()
-        insertarTodos(books)
+        insertarTodos(books.reversed())
     }
 }
